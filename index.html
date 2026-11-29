@@ -1,385 +1,663 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OpenPrint Wi-Fi Studio</title>
-  <script src="https://cloudflare.com"></script>
-  <script src="https://jsdelivr.net"></script>
-  <script src="https://jsdelivr.net"></script>
-  <script src="https://jsdelivr.net"></script>
-  <script src="https://jsdelivr.net"></script>
-  <script src="https://jsdelivr.net"></script>
-  <style>
-    :root {
-      --bg: #080a0f;
-      --panel: #111520;
-      --panel-light: #181e2e;
-      --accent: #00e5ff;
-      --green: #10b981;
-      --red: #ef4444;
-      --yellow: #f59e0b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: #222b40;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
-
-    nav { background: var(--panel); border-bottom: 1px solid var(--border); padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
-    .brand { font-size: 1.3rem; font-weight: 800; color: var(--accent); display: flex; align-items: center; gap: 8px; }
-    .btn { background: var(--accent); color: #041217; font-weight: 700; border: none; padding: 10px 16px; border-radius: 10px; cursor: pointer; font-size: 0.9rem; transition: 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; }
-    .btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
-    .btn-secondary { background: var(--panel-light); color: var(--text); border: 1px solid var(--border); }
-    .btn-green { background: var(--green); color: #031710; }
-    .btn-danger { background: rgba(239, 68, 68, 0.15); color: var(--red); border: 1px solid rgba(239, 68, 68, 0.3); padding: 6px 10px; font-size: 0.8rem; }
-    input, select { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 10px 12px; border-radius: 10px; font-size: 0.92rem; margin-top: 5px; }
-    label { font-size: 0.82rem; color: var(--muted); display: block; margin-top: 12px; }
-
-    .main { max-width: 1250px; width: 100%; margin: 20px auto; padding: 0 18px; display: grid; grid-template-columns: 320px 1fr; gap: 20px; }
-    @media (max-width: 900px) { .main { grid-template-columns: 1fr; } }
-
-    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
-    .card h2 { font-size: 1.05rem; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
-
-    .printer-list { display: flex; flex-direction: column; gap: 10px; }
-    .printer-item { background: var(--bg); border: 2px solid var(--border); border-radius: 12px; padding: 12px; cursor: pointer; transition: 0.2s; }
-    .printer-item.active { border-color: var(--accent); background: rgba(0, 229, 255, 0.05); }
-    .printer-item h3 { font-size: 0.98rem; margin-bottom: 4px; }
-    .printer-meta { font-size: 0.8rem; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
-    .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
-
-    .workspace { display: flex; flex-direction: column; gap: 18px; }
-    .wifi-bar { background: var(--panel-light); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-    #viewer { width: 100%; height: 350px; background: radial-gradient(circle, #151c2e 0%, #080a0f 100%); border: 2px dashed var(--border); border-radius: 14px; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
-    #drop-msg { position: absolute; text-align: center; pointer-events: none; color: var(--muted); padding: 16px; }
-    .format-pills { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 10px; }
-    .pill { background: rgba(0, 229, 255, 0.1); border: 1px solid rgba(0, 229, 255, 0.3); color: var(--accent); padding: 2px 8px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; }
-    #file-badge { position: absolute; top: 12px; left: 12px; background: rgba(17, 21, 32, 0.9); border: 1px solid var(--border); padding: 6px 12px; border-radius: 8px; font-size: 0.8rem; display: none; }
-    .controls-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
-
-    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
-    .modal-bg.open { display: flex; }
-    .modal { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 22px; max-width: 440px; width: 100%; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>3D Print Control · Web Dashboard</title>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            background: #121212;
+            color: #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 16px;
+        }
+        .app-container {
+            max-width: 1000px;
+            width: 100%;
+            background: #1e1e1e;
+            border-radius: 36px;
+            padding: 28px 24px;
+            box-shadow: 0 25px 40px -12px rgba(0, 0, 0, 0.8), inset 0 1px 2px rgba(255, 255, 255, 0.05);
+            border: 1px solid #2f2f2f;
+        }
+        h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+            color: #fff;
+        }
+        h1 i {
+            color: #ff7b2c;
+            font-size: 2rem;
+        }
+        .subhead {
+            color: #8a8a8a;
+            font-size: 0.95rem;
+            margin-bottom: 28px;
+            border-left: 3px solid #ff7b2c;
+            padding-left: 14px;
+            font-weight: 400;
+        }
+        .status-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+        .status-card {
+            background: #272727;
+            border-radius: 20px;
+            padding: 18px 20px;
+            border: 1px solid #3a3a3a;
+            transition: all 0.1s ease;
+        }
+        .status-card .label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #9a9a9a;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .status-card .value {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            word-break: break-word;
+        }
+        .badge {
+            font-size: 0.75rem;
+            padding: 4px 10px;
+            border-radius: 40px;
+            font-weight: 500;
+            background: #3a3a3a;
+            color: #ccc;
+        }
+        .badge.connected {
+            background: #1b4d2e;
+            color: #8ef0a0;
+            border: 1px solid #2b8a4a;
+        }
+        .badge.disconnected {
+            background: #4d1b1b;
+            color: #f08e8e;
+            border: 1px solid #8a2b2b;
+        }
+        .progress-section {
+            margin: 26px 0 24px;
+        }
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+            color: #bbb;
+        }
+        .progress-percent {
+            font-weight: 700;
+            font-size: 1.6rem;
+            color: #ff7b2c;
+            line-height: 1;
+        }
+        .progress-bar-bg {
+            background: #2d2d2d;
+            height: 18px;
+            border-radius: 40px;
+            overflow: hidden;
+            border: 1px solid #3f3f3f;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.4);
+        }
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #ff7b2c, #ffb347);
+            border-radius: 40px;
+            transition: width 0.25s ease;
+            box-shadow: 0 0 12px rgba(255, 123, 44, 0.6);
+        }
+        .file-drop-area {
+            background: #202020;
+            border: 2px dashed #3f3f3f;
+            border-radius: 24px;
+            padding: 32px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-bottom: 18px;
+            position: relative;
+        }
+        .file-drop-area:hover, .file-drop-area.drag-over {
+            border-color: #ff7b2c;
+            background: #26221f;
+        }
+        .file-drop-area i {
+            font-size: 2.4rem;
+            color: #ff7b2c;
+            margin-bottom: 12px;
+            opacity: 0.9;
+        }
+        .file-drop-area p {
+            color: #b0b0b0;
+            font-weight: 400;
+            margin-bottom: 6px;
+        }
+        .file-drop-area .hint {
+            font-size: 0.8rem;
+            color: #6a6a6a;
+        }
+        .file-name {
+            margin-top: 14px;
+            font-weight: 500;
+            color: #ffb347;
+            word-break: break-all;
+            font-size: 0.95rem;
+            background: #2b2b2b;
+            padding: 8px 14px;
+            border-radius: 40px;
+            display: inline-block;
+            max-width: 100%;
+        }
+        .connect-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 22px;
+            align-items: center;
+        }
+        .btn {
+            background: #2f2f2f;
+            border: none;
+            color: #eee;
+            padding: 14px 24px;
+            border-radius: 60px;
+            font-weight: 500;
+            font-size: 0.95rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            border: 1px solid #444;
+            flex: 1 0 auto;
+            min-width: 120px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+        }
+        .btn:active {
+            transform: scale(0.98);
+            background: #3a3a3a;
+        }
+        .btn-primary {
+            background: #ff7b2c;
+            border-color: #ff7b2c;
+            color: #111;
+            font-weight: 600;
+        }
+        .btn-primary:hover {
+            background: #ff8f4a;
+        }
+        .btn-primary:disabled {
+            opacity: 0.4;
+            background: #5a5a5a;
+            border-color: #5a5a5a;
+            color: #aaa;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .btn-danger {
+            background: #3b1e1e;
+            border-color: #8a3a3a;
+            color: #ff9e9e;
+        }
+        .btn-warning {
+            background: #3b2e1e;
+            border-color: #8a6a3a;
+            color: #ffcf9e;
+        }
+        .control-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin-top: 8px;
+        }
+        .print-controls {
+            margin-top: 18px;
+            margin-bottom: 8px;
+        }
+        .control-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #888;
+            margin-bottom: 12px;
+            display: block;
+        }
+        .small-note {
+            font-size: 0.75rem;
+            color: #666;
+            text-align: center;
+            margin-top: 18px;
+            border-top: 1px solid #2e2e2e;
+            padding-top: 18px;
+        }
+        .mobile-hint {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #2a2a2a;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            color: #aaa;
+        }
+        /* Mobile adjustments */
+        @media (max-width: 600px) {
+            .app-container {
+                padding: 20px 16px;
+                border-radius: 28px;
+            }
+            h1 { font-size: 1.6rem; }
+            .status-grid { grid-template-columns: 1fr; }
+            .btn { padding: 14px 16px; font-size: 0.9rem; }
+            .file-drop-area { padding: 24px 12px; }
+        }
+    </style>
 </head>
 <body>
-
-  <nav>
-    <div class="brand">⚡ OpenPrint Studio <span style="font-size:0.75rem; background:#1e293b; color:#94a3b8; padding:3px 8px; border-radius:6px;">ALL 3D FORMATS • NO LOGIN</span></div>
-    <button class="btn" onclick="openModal()">+ Add 3D Printer</button>
-  </nav>
-
-  <div class="main">
-    <div class="card">
-      <h2>🖨️ My Printers</h2>
-      <div class="printer-list" id="printer-list"></div>
+<div class="app-container">
+    <h1>
+        <i class="fas fa-cube"></i> 3D Print Control
+    </h1>
+    <div class="subhead">
+        <i class="fas fa-mobile-alt" style="margin-right: 8px;"></i> Mobile-ready · drag & drop or tap to upload G-code
     </div>
 
-    <div class="workspace">
-      <div class="card">
-        <div class="wifi-bar">
-          <div>
-            <strong id="selected-name">No Printer Selected</strong>
-            <div style="font-size:0.82rem; color:var(--muted);" id="selected-info">Click "+ Add 3D Printer" to get started</div>
-          </div>
-          <button class="btn btn-secondary" id="connect-btn" onclick="toggleConnect()" disabled>📡 Connect Wi-Fi</button>
-        </div>
-
-        <div id="wifi-setup" style="display:none; margin-top:14px; padding-top:14px; border-top:1px solid var(--border);">
-          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
-            <div>
-              <label style="margin-top:0;">Printer Wi-Fi IP Address</label>
-              <input type="text" id="ip-input" placeholder="e.g. 192.168.1.45" />
+    <!-- Status Section -->
+    <div class="status-grid">
+        <div class="status-card">
+            <div class="label"><i class="fas fa-plug"></i> Printer connection</div>
+            <div class="value">
+                <span id="connectionStatus" class="badge disconnected">Disconnected</span>
+                <span id="printerName" style="font-size: 0.9rem; font-weight: 400; color: #aaa;">—</span>
             </div>
-            <div>
-              <label style="margin-top:0;">LAN Access Code / PIN</label>
-              <input type="text" id="code-input" placeholder="e.g. 12345678" />
+        </div>
+        <div class="status-card">
+            <div class="label"><i class="fas fa-file-code"></i> Loaded file</div>
+            <div class="value" style="font-size: 1rem; font-weight: 500;" id="loadedFileName">
+                No file selected
             </div>
-          </div>
-          <button class="btn btn-green" style="margin-top:12px;" onclick="saveWifi()">Save & Connect Over Wi-Fi</button>
         </div>
-      </div>
-
-      <div class="card">
-        <h2>
-          <span>🧊 Universal 3D Build Plate</span>
-          <label class="btn btn-secondary" style="margin:0; padding:6px 12px; font-size:0.82rem; width:auto;">
-            📂 Load Any 3D File
-            <input type="file" id="model-file" accept=".stl,.obj,.3mf,.gcode,.gco,.gx,.ply,.amf" hidden />
-          </label>
-        </h2>
-
-        <div id="viewer">
-          <div id="file-badge"></div>
-          <div id="drop-msg">
-            <div style="font-size:2rem;">📦</div>
-            <strong>Drag & Drop any 3D Printing File Here</strong>
-            <div class="format-pills">
-              <span class="pill">.STL</span>
-              <span class="pill">.GCODE</span>
-              <span class="pill">.3MF</span>
-              <span class="pill">.OBJ</span>
-              <span class="pill">.GX</span>
-              <span class="pill">.PLY</span>
-              <span class="pill">.AMF</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="controls-row" style="margin-top:14px;">
-          <a href="https://grid.space" target="_blank" class="btn">⚡ Slice in Kiri:Moto</a>
-          <button class="btn btn-green" onclick="sendPrint()">🚀 Send Print Over Wi-Fi</button>
-        </div>
-        <div id="print-status" style="margin-top:10px; font-size:0.88rem; color:var(--accent); text-align:center;"></div>
-      </div>
     </div>
-  </div>
 
-  <div class="modal-bg" id="modal">
-    <div class="modal">
-      <h2 style="margin-bottom:8px;">Add a 3D Printer</h2>
-      <p style="font-size:0.85rem; color:var(--muted);">Select your printer brand and model—no account required.</p>
-
-      <label>Printer Brand</label>
-      <select id="brand-select" onchange="updateModels()">
-        <option value="FlashForge">FlashForge</option>
-        <option value="Bambu Lab">Bambu Lab</option>
-        <option value="Creality">Creality</option>
-        <option value="Prusa">Prusa</option>
-        <option value="Anycubic">Anycubic</option>
-        <option value="Elegoo">Elegoo</option>
-        <option value="QIDI">QIDI Tech</option>
-        <option value="Custom">Other / Custom Printer</option>
-      </select>
-
-      <label>Printer Model</label>
-      <select id="model-select"></select>
-
-      <label>Nickname (Optional)</label>
-      <input type="text" id="nick-input" placeholder="e.g. My Adventurer 5M" />
-
-      <div style="display:flex; gap:10px; margin-top:18px;">
-        <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
-        <button class="btn" onclick="addPrinter()">Add Printer</button>
-      </div>
+    <!-- File Drop / Upload -->
+    <div class="file-drop-area" id="fileDropArea">
+        <i class="fas fa-cloud-upload-alt"></i>
+        <p>Click to select a <strong>.gcode</strong> file</p>
+        <p class="hint">or drag & drop it here (desktop)</p>
+        <div id="fileNameDisplay" class="file-name" style="display: none;"></div>
+        <input type="file" id="fileInput" accept=".gcode,.gco,.g" style="display: none;">
     </div>
-  </div>
 
-  <script>
-    const PRINTER_DB = {
-      "FlashForge": [
-        { name: "Adventurer 5M", size: 220 },
-        { name: "Adventurer 5M Pro", size: 220 },
-        { name: "AD5X", size: 220 },
-        { name: "Adventurer 4", size: 220 },
-        { name: "Adventurer 3", size: 150 },
-        { name: "Guider 3 Ultra", size: 330 }
-      ],
-      "Bambu Lab": [
-        { name: "A1 Mini", size: 180 },
-        { name: "A1", size: 256 },
-import React, { lazy, Suspense } from 'react';
+    <!-- Connect Button Row -->
+    <div class="connect-row">
+        <button class="btn btn-primary" id="connectBtn">
+            <i class="fas fa-wifi"></i> Connect to printer
+        </button>
+        <button class="btn" id="disconnectBtn" disabled>
+            <i class="fas fa-power-off"></i> Disconnect
+        </button>
+    </div>
 
-const HeavyChart = lazy(() => import('./HeavyChart'));
+    <!-- Progress -->
+    <div class="progress-section">
+        <div class="progress-header">
+            <span><i class="fas fa-chart-line" style="margin-right: 6px;"></i>Print progress</span>
+            <span class="progress-percent" id="progressPercent">0%</span>
+        </div>
+        <div class="progress-bar-bg">
+            <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+        </div>
+    </div>
 
-export default function Dashboard() {
-  return (
-    <Suspense fallback={<div>Loading...</div>}>
-      <HeavyChart />
-    </Suspense>
-  );
-}
-<!-- Change this: -->
-<script src="app.js"></script>
+    <!-- Print Controls -->
+    <div class="print-controls">
+        <span class="control-label"><i class="fas fa-gamepad"></i> Print controls</span>
+        <div class="control-grid">
+            <button class="btn btn-primary" id="startPrintBtn" disabled>
+                <i class="fas fa-play"></i> Start print
+            </button>
+            <button class="btn btn-warning" id="pauseBtn" disabled>
+                <i class="fas fa-pause"></i> Pause
+            </button>
+            <button class="btn btn-danger" id="stopBtn" disabled>
+                <i class="fas fa-stop"></i> Stop
+            </button>
+        </div>
+    </div>
 
-<!-- To this: -->
-<script src="app.js" defer></script>
-name: Auto-Optimize App Size & Speed
+    <!-- Mobile hint -->
+    <div class="small-note">
+        <span class="mobile-hint"><i class="fas fa-hand-pointer"></i> Tap file area to browse — works on phone & desktop</span>
+        <div style="margin-top: 8px; color: #555;">Simulated printer connection · G-code upload · Full print control</div>
+    </div>
+</div>
 
-on:
-  push:
-    branches: [ main, master ]
+<script>
+    (function() {
+        // --- DOM elements ---
+        const fileDropArea = document.getElementById('fileDropArea');
+        const fileInput = document.getElementById('fileInput');
+        const fileNameDisplay = document.getElementById('fileNameDisplay');
+        const loadedFileName = document.getElementById('loadedFileName');
+        const connectionStatus = document.getElementById('connectionStatus');
+        const printerName = document.getElementById('printerName');
+        const connectBtn = document.getElementById('connectBtn');
+        const disconnectBtn = document.getElementById('disconnectBtn');
+        const startPrintBtn = document.getElementById('startPrintBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const progressFill = document.getElementById('progressFill');
+        const progressPercent = document.getElementById('progressPercent');
 
-permissions:
-  contents: write
+        // --- State ---
+        let isConnected = false;
+        let fileLoaded = false;
+        let currentFileName = '';
+        let printing = false;
+        let paused = false;
+        let progress = 0;          // 0 to 100
+        let progressInterval = null;
+        let printerModel = 'Prusa MK4';  // simulated
 
-jobs:
-  optimize:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repo
-        uses: actions/checkout@v4
+        // --- Helper: update UI based on state ---
+        function updateUI() {
+            // Connection badge
+            if (isConnected) {
+                connectionStatus.textContent = 'Connected';
+                connectionStatus.className = 'badge connected';
+                printerName.textContent = printerModel;
+                connectBtn.disabled = true;
+                disconnectBtn.disabled = false;
+            } else {
+                connectionStatus.textContent = 'Disconnected';
+                connectionStatus.className = 'badge disconnected';
+                printerName.textContent = '—';
+                connectBtn.disabled = false;
+                disconnectBtn.disabled = true;
+                // if disconnected, stop any ongoing print simulation
+                if (printing || paused) {
+                    stopPrintSimulation(true);
+                }
+            }
 
-      - name: Compress Images
-        uses: calibreapp/image-actions@main
-        with:
-          githubToken: ${{ secrets.GITHUB_TOKEN }}
-          jpegQuality: '75'
-          pngQuality: '75'
-          webpQuality: '75'
+            // File name display
+            if (fileLoaded && currentFileName) {
+                loadedFileName.textContent = currentFileName;
+                fileNameDisplay.style.display = 'inline-block';
+                fileNameDisplay.textContent = currentFileName;
+            } else {
+                loadedFileName.textContent = 'No file selected';
+                fileNameDisplay.style.display = 'none';
+                fileNameDisplay.textContent = '';
+            }
 
-      - name: Minify HTML, CSS, and JS
-        run: |
-          npm install -g minify
-          find . -type f \( -name "*.html" -o -name "*.css" -o -name "*.js" \) \
-            -not -path '*/.*' -not -path './node_modules/*' \
-            -exec sh -c 'minify "$1" > "$1.tmp" && mv "$1.tmp" "$1"' _ {} \;
+            // Enable/disable start print
+            startPrintBtn.disabled = !(isConnected && fileLoaded && !printing && !paused);
+            // Pause button: enabled only if printing and not paused
+            pauseBtn.disabled = !(isConnected && printing && !paused);
+            // Stop button: enabled if printing or paused
+            stopBtn.disabled = !(isConnected && (printing || paused));
 
-      - name: Commit optimized files
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@://github.com"
-          git add -A
-          git diff --quiet && git diff --staged --quiet || git commit -m "Auto-compress images and minify code"
-          git push
-// Cap pixel ratio at 1.5 so high-res phone screens don't lag
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
-renderer.shadowMap.enabled = false;
-// Helper to load heavy 3D scripts ONLY when a file is selected
-function loadScript(url) {
-  return new Promise((resolve, reject) => {
-    if (document.querySelector(`script[src="${url}"]`)) return resolve();
-    const s = document.createElement('script');
-    s.src = url;
-    s.onload = resolve;
-    s.onerror = reject;
-    document.head.appendChild(s);
-  });
-}
+            // Update button labels for pause/resume
+            if (paused) {
+                pauseBtn.innerHTML = '<i class="fas fa-play"></i> Resume';
+            } else {
+                pauseBtn.innerHTML = '<i class="fas fa-pause"></i> Pause';
+            }
 
-// Call this inside your file-upload / drag-and-drop handler:
-async function handle3DFileUpload(file) {
-  // Only downloads Three.js & loaders AFTER user picks a file
-  await loadScript('https://jsdelivr.net');
-  // Now parse and render the 3D model
-}
-<!-- Add 'defer' to every external script tag -->
-<script src="https://cloudflare.com" defer></script>
-const CACHE_NAME = "gh-app-v1";
-const FILES_TO_CACHE = [
-  "./",
-  "./index.html",
-  "./styles.css",
-  "./app.js"
-];
+            // Progress percent & fill
+            progressFill.style.width = progress + '%';
+            progressPercent.textContent = Math.round(progress) + '%';
+        }
 
-// Save core files on first visit
-self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(FILES_TO_CACHE))
-  );
-  self.skipWaiting();
-});
+        // --- Simulate print progress ---
+        function startPrintSimulation() {
+            if (progressInterval) clearInterval(progressInterval);
+            if (!printing || paused) return;
 
-// Serve cached files immediately, update in background
-self.addEventListener("fetch", (event) => {
-  event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      const fetchPromise = fetch(event.request).then((networkResponse) => {
-        caches.open(CACHE_NAME).then((cache) => {
-          cache.put(event.request, networkResponse.clone());
+            progressInterval = setInterval(() => {
+                if (!printing || paused) return; // double-check
+                if (progress < 100) {
+                    // simulate increasing progress
+                    let increment = 0.8 + Math.random() * 1.5; // ~1-2% per tick
+                    progress = Math.min(progress + increment, 100);
+                    updateUI();
+
+                    // if reached 100%, finish print
+                    if (progress >= 100) {
+                        progress = 100;
+                        printing = false;
+                        paused = false;
+                        clearInterval(progressInterval);
+                        progressInterval = null;
+                        // ensure UI reflects finished state
+                        updateUI();
+                    }
+                }
+            }, 280); // ~3-4 seconds per 10% -> ~30s for full print (demo)
+        }
+
+        // stop simulation (reset or keep progress?)
+        function stopPrintSimulation(resetProgress = false) {
+            if (progressInterval) {
+                clearInterval(progressInterval);
+                progressInterval = null;
+            }
+            printing = false;
+            paused = false;
+            if (resetProgress) {
+                progress = 0;
+            }
+            updateUI();
+        }
+
+        // --- Connect to printer (simulated) ---
+        function connectPrinter() {
+            if (isConnected) return;
+
+            // simulate a short connection delay with visual feedback
+            connectBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Connecting...';
+            connectBtn.disabled = true;
+
+            setTimeout(() => {
+                isConnected = true;
+                // random printer model for realism
+                const models = ['Prusa MK4', 'Bambu X1C', 'Voron 2.4', 'Creality K1', 'Ender 3 S1'];
+                printerModel = models[Math.floor(Math.random() * models.length)];
+
+                connectBtn.innerHTML = '<i class="fas fa-wifi"></i> Connect to printer';
+                // Reset progress if any previous
+                progress = 0;
+                printing = false;
+                paused = false;
+                updateUI();
+            }, 600);
+        }
+
+        // --- Disconnect ---
+        function disconnectPrinter() {
+            if (!isConnected) return;
+            isConnected = false;
+            // stop any print simulation
+            stopPrintSimulation(true);
+            progress = 0;
+            printing = false;
+            paused = false;
+            updateUI();
+        }
+
+        // --- Load a file (simulated) ---
+        function handleFile(file) {
+            if (!file) return;
+            // Basic validation: extension .gcode, .gco, .g
+            const name = file.name;
+            const ext = name.split('.').pop().toLowerCase();
+            if (ext !== 'gcode' && ext !== 'gco' && ext !== 'g') {
+                alert('Please upload a G-code file (.gcode, .gco, .g)');
+                return;
+            }
+
+            currentFileName = name;
+            fileLoaded = true;
+
+            // If a print is currently running, reset it (like a new file is loaded)
+            if (printing || paused) {
+                stopPrintSimulation(true);
+                progress = 0;
+                printing = false;
+                paused = false;
+            } else {
+                progress = 0; // fresh start
+            }
+
+            updateUI();
+        }
+
+        // --- File drop / selection handlers ---
+        fileDropArea.addEventListener('click', () => {
+            fileInput.click();
         });
-        return networkResponse;
-      });
-      return cachedResponse || fetchPromise;
-    })
-  );
-});
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Fast App</title>
 
-  <!-- 1. Preload critical CSS so styles apply immediately -->
-  <link rel="preload" href="./styles.css" as="style" />
-  <link rel="stylesheet" href="./styles.css" />
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFile(e.target.files[0]);
+            }
+            fileInput.value = ''; // allow re-upload same file if needed
+        });
 
-  <!-- 2. Defer JS so HTML renders before scripts execute -->
-  <script src="./app.js" defer></script>
-</head>
-<body>
-  <main id="app">
-    <!-- 3. Lazy-load below-the-fold images -->
-    <img src="./banner.webp" alt="Banner" width="800" height="400" loading="lazy" />
-  </main>
+        // Drag & drop
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            fileDropArea.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+            });
+        });
 
-  <!-- 4. Register Service Worker for instant repeat loads -->
-  <script>
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js");
-      });
-    }
-  </script>
+        fileDropArea.addEventListener('dragenter', () => {
+            fileDropArea.classList.add('drag-over');
+        });
+        fileDropArea.addEventListener('dragover', () => {
+            fileDropArea.classList.add('drag-over');
+        });
+        fileDropArea.addEventListener('dragleave', () => {
+            fileDropArea.classList.remove('drag-over');
+        });
+        fileDropArea.addEventListener('drop', (e) => {
+            fileDropArea.classList.remove('drag-over');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+
+        // Prevent default drag on window (so browser doesn't open file)
+        window.addEventListener('dragover', (e) => e.preventDefault());
+        window.addEventListener('drop', (e) => e.preventDefault());
+
+        // --- Button actions ---
+        connectBtn.addEventListener('click', connectPrinter);
+        disconnectBtn.addEventListener('click', disconnectPrinter);
+
+        startPrintBtn.addEventListener('click', () => {
+            if (!isConnected || !fileLoaded || printing || paused) return;
+            // start a new print from current progress (0 for new)
+            if (progress >= 100) progress = 0; // if finished, restart from 0
+            printing = true;
+            paused = false;
+            updateUI();
+            startPrintSimulation();
+        });
+
+        pauseBtn.addEventListener('click', () => {
+            if (!isConnected || !fileLoaded) return;
+
+            if (printing) {
+                // pause the print
+                printing = false;
+                paused = true;
+                if (progressInterval) {
+                    clearInterval(progressInterval);
+                    progressInterval = null;
+                }
+            } else if (paused) {
+                // resume
+                paused = false;
+                printing = true;
+                // restart interval
+                if (progressInterval) clearInterval(progressInterval);
+                startPrintSimulation();
+            }
+            updateUI();
+        });
+
+        stopBtn.addEventListener('click', () => {
+            if (!isConnected) return;
+            // stop print (abort) - reset progress, keep file
+            stopPrintSimulation(true);
+            progress = 0;
+            printing = false;
+            paused = false;
+            updateUI();
+        });
+
+        // --- Initial UI sync ---
+        updateUI();
+
+        // Add a small "simulated" notification when connected
+        // (just for fun, no extra UI)
+        console.log('3D Print Control ready');
+
+        // reset if file is removed? Not needed, we keep fileLoaded.
+        // Allow removing file? Add a small click on fileNameDisplay to clear? Not required.
+        // But we can implement double-click to clear, just for convenience
+        fileNameDisplay.addEventListener('dblclick', () => {
+            if (fileLoaded) {
+                fileLoaded = false;
+                currentFileName = '';
+                if (printing || paused) {
+                    stopPrintSimulation(true);
+                }
+                progress = 0;
+                printing = false;
+                paused = false;
+                updateUI();
+            }
+        });
+
+        // Also clear file with a long press? No, not needed.
+        // We'll leave as is.
+    })();
+</script>
 </body>
 </html>
-const CACHE_NAME = "gh-app-v2";
-
-self.addEventListener("install", () => self.skipWaiting());
-self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
-
-self.addEventListener("fetch", (event) => {
-  // Only cache GET requests from your own site
-  if (event.request.method !== "GET" || !event.request.url.startsWith(self.location.origin)) {
-    return;
-  }
-
-  event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const networkFetch = fetch(event.request).then((response) => {
-        if (response && response.status === 200) {
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-        }
-        return response;
-      }).catch(() => cached);
-
-      // Return cached version immediately, or wait for network on first load
-      return cached || networkFetch;
-    })
-  );
-});
-<script>
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js");
-  }
-</script>
-<script>
-  document.addEventListener("DOMContentLoaded", () => {
-    // Select every button and button-styled element on the page
-    const buttons = document.querySelectorAll("button, input[type='button'], input[type='submit'], [role='button']");
-
-    buttons.forEach((button, index) => {
-      button.addEventListener("click", (event) => {
-        // Prevent default form reloads unless it's a real submit action
-        if (button.type !== "submit") {
-          event.preventDefault();
-        }
-
-        const label = (button.innerText || button.value || `Button ${index + 1}`).trim();
-        const action = button.dataset.action || label.toLowerCase();
-
-        // Route common button actions automatically
-        if (action.includes("close") || action.includes("cancel")) {
-          const modal = button.closest(".modal, dialog, [role='dialog']");
-          if (modal) modal.style.display = "none";
-        } else if (action.includes("toggle") || action.includes("menu")) {
-          const targetId = button.dataset.target;
-          const target = targetId ? document.getElementById(targetId) : button.nextElementSibling;
-          if (target) target.classList.toggle("hidden");
-        } else if (action.includes("back")) {
-          window.history.back();
-        } else if (action.includes("reset") || action.includes("clear")) {
-          const form = button.closest("form");
-          if (form) form.reset();
-        } else {
-          // Default feedback so you know the button fired
-          console.log(`Clicked: ${label}`);
-        }
-      });
-    });
-  });
-</script>
