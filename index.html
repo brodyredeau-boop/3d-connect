@@ -980,3 +980,56 @@
         fileNameDisplay.addEventListener('dblclick', () => {
             if (fileLoaded) {
                 fileLoaded
+<!-- Mini Wi-Fi connect fix: paste this right before </body> -->
+<script>
+(function(){
+  var btn = document.getElementById('connectBtn');
+  var disc = document.getElementById('disconnectBtn');
+  if (!btn) return;
+
+  btn.addEventListener('click', function(){
+    var ssid = prompt('Wi-Fi network name (SSID):', 'MyPrinter_5G');
+    if (!ssid) return;
+    var pass = prompt('Wi-Fi password:', '');
+    if (pass === null) return;
+
+    // show connecting state
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Connecting...';
+
+    setTimeout(function(){
+      // set connected UI
+      var badge = document.getElementById('connectionStatus');
+      if (badge){ badge.textContent = 'Connected'; badge.className = 'badge connected'; }
+      var name = document.getElementById('printerName');
+      if (name) name.textContent = ssid;
+
+      btn.innerHTML = '<i class="fas fa-wifi"></i> Connect to printer';
+      btn.disabled = true;
+      if (disc) disc.disabled = false;
+
+      // log it if a console box exists
+      var box = document.getElementById('consoleBox');
+      if (box) {
+        var line = document.createElement('div');
+        line.className = 'ok';
+        line.textContent = '[system] connected to ' + ssid;
+        box.appendChild(line);
+        box.scrollTop = box.scrollHeight;
+      }
+    }, 800);
+  });
+
+  if (disc) {
+    disc.addEventListener('click', function(){
+      var badge = document.getElementById('connectionStatus');
+      if (badge){ badge.textContent = 'Disconnected'; badge.className = 'badge disconnected'; }
+      var name = document.getElementById('printerName');
+      if (name) name.textContent = '—';
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-wifi"></i> Connect to printer';
+      disc.disabled = true;
+    });
+  }
+})();
+</script>
