@@ -271,3 +271,985 @@
   log('[system] ready — enter Wi-Fi to connect', 'info');
 })();
 </script>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>3D Print Control · Live Print Simulation</title>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            background: #121212;
+            color: #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 16px;
+        }
+        .app-container {
+            max-width: 1000px;
+            width: 100%;
+            background: #1e1e1e;
+            border-radius: 36px;
+            padding: 28px 24px;
+            box-shadow: 0 25px 40px -12px rgba(0, 0, 0, 0.8), inset 0 1px 2px rgba(255, 255, 255, 0.05);
+            border: 1px solid #2f2f2f;
+            position: relative;
+        }
+        h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+            color: #fff;
+        }
+        h1 i {
+            color: #ff7b2c;
+            font-size: 2rem;
+        }
+        .subhead {
+            color: #8a8a8a;
+            font-size: 0.95rem;
+            margin-bottom: 28px;
+            border-left: 3px solid #ff7b2c;
+            padding-left: 14px;
+            font-weight: 400;
+        }
+        .status-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+        .status-card {
+            background: #272727;
+            border-radius: 20px;
+            padding: 18px 20px;
+            border: 1px solid #3a3a3a;
+            transition: all 0.1s ease;
+        }
+        .status-card .label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #9a9a9a;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .status-card .value {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            word-break: break-word;
+        }
+        .badge {
+            font-size: 0.75rem;
+            padding: 4px 10px;
+            border-radius: 40px;
+            font-weight: 500;
+            background: #3a3a3a;
+            color: #ccc;
+        }
+        .badge.connected {
+            background: #1b4d2e;
+            color: #8ef0a0;
+            border: 1px solid #2b8a4a;
+        }
+        .badge.disconnected {
+            background: #4d1b1b;
+            color: #f08e8e;
+            border: 1px solid #8a2b2b;
+        }
+        .badge.printing {
+            background: #4d3b1b;
+            color: #f0d08e;
+            border: 1px solid #8a6a2b;
+        }
+        .progress-section {
+            margin: 26px 0 24px;
+        }
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+            color: #bbb;
+        }
+        .progress-percent {
+            font-weight: 700;
+            font-size: 1.6rem;
+            color: #ff7b2c;
+            line-height: 1;
+        }
+        .progress-bar-bg {
+            background: #2d2d2d;
+            height: 18px;
+            border-radius: 40px;
+            overflow: hidden;
+            border: 1px solid #3f3f3f;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.4);
+        }
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #ff7b2c, #ffb347);
+            border-radius: 40px;
+            transition: width 0.25s ease;
+            box-shadow: 0 0 12px rgba(255, 123, 44, 0.6);
+        }
+        .file-drop-area {
+            background: #202020;
+            border: 2px dashed #3f3f3f;
+            border-radius: 24px;
+            padding: 32px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-bottom: 18px;
+            position: relative;
+        }
+        .file-drop-area:hover, .file-drop-area.drag-over {
+            border-color: #ff7b2c;
+            background: #26221f;
+        }
+        .file-drop-area i {
+            font-size: 2.4rem;
+            color: #ff7b2c;
+            margin-bottom: 12px;
+            opacity: 0.9;
+        }
+        .file-drop-area p {
+            color: #b0b0b0;
+            font-weight: 400;
+            margin-bottom: 6px;
+        }
+        .file-drop-area .hint {
+            font-size: 0.8rem;
+            color: #6a6a6a;
+        }
+        .file-name {
+            margin-top: 14px;
+            font-weight: 500;
+            color: #ffb347;
+            word-break: break-all;
+            font-size: 0.95rem;
+            background: #2b2b2b;
+            padding: 8px 14px;
+            border-radius: 40px;
+            display: inline-block;
+            max-width: 100%;
+        }
+        .connect-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 22px;
+            align-items: center;
+        }
+        .btn {
+            background: #2f2f2f;
+            border: none;
+            color: #eee;
+            padding: 14px 24px;
+            border-radius: 60px;
+            font-weight: 500;
+            font-size: 0.95rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            border: 1px solid #444;
+            flex: 1 0 auto;
+            min-width: 120px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+        }
+        .btn:active {
+            transform: scale(0.98);
+            background: #3a3a3a;
+        }
+        .btn-primary {
+            background: #ff7b2c;
+            border-color: #ff7b2c;
+            color: #111;
+            font-weight: 600;
+        }
+        .btn-primary:hover {
+            background: #ff8f4a;
+        }
+        .btn-primary:disabled {
+            opacity: 0.4;
+            background: #5a5a5a;
+            border-color: #5a5a5a;
+            color: #aaa;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .btn-danger {
+            background: #3b1e1e;
+            border-color: #8a3a3a;
+            color: #ff9e9e;
+        }
+        .btn-warning {
+            background: #3b2e1e;
+            border-color: #8a6a3a;
+            color: #ffcf9e;
+        }
+        .control-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin-top: 8px;
+        }
+        .print-controls {
+            margin-top: 18px;
+            margin-bottom: 8px;
+        }
+        .control-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #888;
+            margin-bottom: 12px;
+            display: block;
+        }
+        .small-note {
+            font-size: 0.75rem;
+            color: #666;
+            text-align: center;
+            margin-top: 18px;
+            border-top: 1px solid #2e2e2e;
+            padding-top: 18px;
+        }
+
+        /* Console / Log */
+        .console-box {
+            background: #111;
+            border-radius: 16px;
+            padding: 14px 18px;
+            margin-top: 20px;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 0.8rem;
+            color: #a9e0a9;
+            border: 1px solid #2d2d2d;
+            max-height: 140px;
+            overflow-y: auto;
+            line-height: 1.6;
+            transition: opacity 0.2s;
+        }
+        .console-box .cmd {
+            color: #ffb347;
+        }
+        .console-box .info {
+            color: #6a9fde;
+        }
+        .console-box .ok {
+            color: #6fbf6f;
+        }
+        .console-box .warn {
+            color: #f0c06a;
+        }
+        .console-box .highlight {
+            color: #ff7b2c;
+        }
+        .console-box .muted {
+            color: #555;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+            padding: 16px;
+        }
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        .modal {
+            background: #1e1e1e;
+            border-radius: 32px;
+            padding: 32px 28px;
+            max-width: 440px;
+            width: 100%;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
+            border: 1px solid #3a3a3a;
+            transform: scale(0.95);
+            transition: transform 0.2s ease;
+        }
+        .modal-overlay.active .modal {
+            transform: scale(1);
+        }
+        .modal h2 {
+            font-size: 1.6rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .modal h2 i {
+            color: #ff7b2c;
+        }
+        .modal p {
+            color: #9a9a9a;
+            font-size: 0.9rem;
+            margin-bottom: 24px;
+            border-left: 2px solid #ff7b2c;
+            padding-left: 12px;
+        }
+        .input-group {
+            margin-bottom: 18px;
+        }
+        .input-group label {
+            display: block;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #9a9a9a;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+        .input-group input {
+            width: 100%;
+            background: #2b2b2b;
+            border: 1px solid #3f3f3f;
+            border-radius: 60px;
+            padding: 16px 20px;
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .input-group input:focus {
+            border-color: #ff7b2c;
+            box-shadow: 0 0 0 3px rgba(255, 123, 44, 0.2);
+        }
+        .input-group input::placeholder {
+            color: #6a6a6a;
+        }
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 28px;
+        }
+        .modal-actions .btn {
+            flex: 1;
+            padding: 16px 20px;
+        }
+        .error-message {
+            color: #ff8e8e;
+            font-size: 0.85rem;
+            margin-top: 8px;
+            padding-left: 16px;
+            display: none;
+        }
+        .error-message.show {
+            display: block;
+        }
+
+        /* Mobile adjustments */
+        @media (max-width: 600px) {
+            .app-container {
+                padding: 20px 16px;
+                border-radius: 28px;
+            }
+            h1 { font-size: 1.6rem; }
+            .status-grid { grid-template-columns: 1fr; }
+            .btn { padding: 14px 16px; font-size: 0.9rem; }
+            .file-drop-area { padding: 24px 12px; }
+            .modal { padding: 24px 20px; }
+            .console-box { font-size: 0.7rem; padding: 10px 12px; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <h1>
+        <i class="fas fa-cube"></i> 3D Print Control
+    </h1>
+    <div class="subhead">
+        <i class="fas fa-wifi" style="margin-right: 8px;"></i> Connect via Wi-Fi · Drag & drop G-code · Full mobile control
+    </div>
+
+    <!-- Status Section -->
+    <div class="status-grid">
+        <div class="status-card">
+            <div class="label"><i class="fas fa-plug"></i> Printer connection</div>
+            <div class="value">
+                <span id="connectionStatus" class="badge disconnected">Disconnected</span>
+                <span id="printerName" style="font-size: 0.9rem; font-weight: 400; color: #aaa;">—</span>
+            </div>
+        </div>
+        <div class="status-card">
+            <div class="label"><i class="fas fa-file-code"></i> Loaded file</div>
+            <div class="value" style="font-size: 1rem; font-weight: 500;" id="loadedFileName">
+                No file selected
+            </div>
+        </div>
+    </div>
+
+    <!-- File Drop / Upload -->
+    <div class="file-drop-area" id="fileDropArea">
+        <i class="fas fa-cloud-upload-alt"></i>
+        <p>Click to select a <strong>.gcode</strong> file</p>
+        <p class="hint">or drag & drop it here (desktop)</p>
+        <div id="fileNameDisplay" class="file-name" style="display: none;"></div>
+        <input type="file" id="fileInput" accept=".gcode,.gco,.g" style="display: none;">
+    </div>
+
+    <!-- Connect Button Row -->
+    <div class="connect-row">
+        <button class="btn btn-primary" id="connectBtn">
+            <i class="fas fa-wifi"></i> Connect to printer
+        </button>
+        <button class="btn" id="disconnectBtn" disabled>
+            <i class="fas fa-power-off"></i> Disconnect
+        </button>
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-section">
+        <div class="progress-header">
+            <span><i class="fas fa-chart-line" style="margin-right: 6px;"></i>Print progress</span>
+            <span class="progress-percent" id="progressPercent">0%</span>
+        </div>
+        <div class="progress-bar-bg">
+            <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+        </div>
+    </div>
+
+    <!-- Print Controls -->
+    <div class="print-controls">
+        <span class="control-label"><i class="fas fa-gamepad"></i> Print controls</span>
+        <div class="control-grid">
+            <button class="btn btn-primary" id="startPrintBtn" disabled>
+                <i class="fas fa-play"></i> Start print
+            </button>
+            <button class="btn btn-warning" id="pauseBtn" disabled>
+                <i class="fas fa-pause"></i> Pause
+            </button>
+            <button class="btn btn-danger" id="stopBtn" disabled>
+                <i class="fas fa-stop"></i> Stop
+            </button>
+        </div>
+    </div>
+
+    <!-- Live G-code Console -->
+    <div class="console-box" id="consoleBox">
+        <div class="info">[system] ready — waiting for connection</div>
+    </div>
+
+    <!-- Note -->
+    <div class="small-note">
+        <span class="mobile-hint" style="display: inline-flex; align-items: center; gap: 6px; background: #2a2a2a; padding: 4px 12px; border-radius: 40px; font-size: 0.75rem; color: #aaa;">
+            <i class="fas fa-hand-pointer"></i> Tap file area to browse — works on phone & desktop
+        </span>
+        <div style="margin-top: 8px; color: #555;">Simulated Wi-Fi connection · G-code upload · Live print log</div>
+    </div>
+</div>
+
+<!-- Wi-Fi Connection Modal -->
+<div class="modal-overlay" id="wifiModal">
+    <div class="modal">
+        <h2><i class="fas fa-wifi"></i> Connect to printer</h2>
+        <p>Enter your printer's Wi-Fi network details to establish a connection.</p>
+
+        <div class="input-group">
+            <label for="ssidInput">Wi-Fi Network (SSID)</label>
+            <input type="text" id="ssidInput" placeholder="e.g. MyPrinter_5G" autocomplete="off">
+        </div>
+        <div class="input-group">
+            <label for="passwordInput">Password</label>
+            <input type="password" id="passwordInput" placeholder="••••••••" autocomplete="off">
+        </div>
+        <div class="input-group">
+            <label for="ipInput">Printer IP (optional)</label>
+            <input type="text" id="ipInput" placeholder="192.168.1.100" autocomplete="off">
+        </div>
+        <div class="error-message" id="modalError">Please fill in the Wi-Fi network and password.</div>
+
+        <div class="modal-actions">
+            <button class="btn" id="modalCancelBtn">Cancel</button>
+            <button class="btn btn-primary" id="modalConnectBtn">
+                <i class="fas fa-plug"></i> Connect
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // --- DOM elements ---
+        const fileDropArea = document.getElementById('fileDropArea');
+        const fileInput = document.getElementById('fileInput');
+        const fileNameDisplay = document.getElementById('fileNameDisplay');
+        const loadedFileName = document.getElementById('loadedFileName');
+        const connectionStatus = document.getElementById('connectionStatus');
+        const printerName = document.getElementById('printerName');
+        const connectBtn = document.getElementById('connectBtn');
+        const disconnectBtn = document.getElementById('disconnectBtn');
+        const startPrintBtn = document.getElementById('startPrintBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const progressFill = document.getElementById('progressFill');
+        const progressPercent = document.getElementById('progressPercent');
+        const consoleBox = document.getElementById('consoleBox');
+
+        // Modal elements
+        const wifiModal = document.getElementById('wifiModal');
+        const ssidInput = document.getElementById('ssidInput');
+        const passwordInput = document.getElementById('passwordInput');
+        const ipInput = document.getElementById('ipInput');
+        const modalCancelBtn = document.getElementById('modalCancelBtn');
+        const modalConnectBtn = document.getElementById('modalConnectBtn');
+        const modalError = document.getElementById('modalError');
+
+        // --- State ---
+        let isConnected = false;
+        let fileLoaded = false;
+        let currentFileName = '';
+        let printing = false;
+        let paused = false;
+        let progress = 0;
+        let progressInterval = null;
+        let printerModel = 'Prusa MK4';  // default
+        let connectedSSID = '';
+        let printJobTimer = null;        // timer for the fake G-code log
+
+        // --- Console logger ---
+        function logToConsole(text, className = '') {
+            const line = document.createElement('div');
+            if (className) line.className = className;
+            line.textContent = text;
+            consoleBox.appendChild(line);
+            // Auto-scroll to bottom
+            consoleBox.scrollTop = consoleBox.scrollHeight;
+            // Keep console from growing too large
+            if (consoleBox.children.length > 60) {
+                consoleBox.removeChild(consoleBox.firstChild);
+            }
+        }
+
+        // Clear console with a starting message
+        function resetConsole() {
+            consoleBox.innerHTML = '';
+            logToConsole('[system] ready', 'info');
+        }
+
+        // --- Helper: update UI based on state ---
+        function updateUI() {
+            // Connection badge
+            if (isConnected) {
+                connectionStatus.textContent = 'Connected';
+                connectionStatus.className = 'badge connected';
+                printerName.textContent = printerModel + (connectedSSID ? ' · ' + connectedSSID : '');
+                connectBtn.disabled = true;
+                disconnectBtn.disabled = false;
+            } else {
+                connectionStatus.textContent = 'Disconnected';
+                connectionStatus.className = 'badge disconnected';
+                printerName.textContent = '—';
+                connectBtn.disabled = false;
+                disconnectBtn.disabled = true;
+                if (printing || paused) {
+                    stopPrintSimulation(true);
+                }
+            }
+
+            // File name display
+            if (fileLoaded && currentFileName) {
+                loadedFileName.textContent = currentFileName;
+                fileNameDisplay.style.display = 'inline-block';
+                fileNameDisplay.textContent = currentFileName;
+            } else {
+                loadedFileName.textContent = 'No file selected';
+                fileNameDisplay.style.display = 'none';
+                fileNameDisplay.textContent = '';
+            }
+
+            // Enable/disable start print
+            startPrintBtn.disabled = !(isConnected && fileLoaded && !printing && !paused);
+            // Pause button: enabled only if printing and not paused
+            pauseBtn.disabled = !(isConnected && printing && !paused);
+            // Stop button: enabled if printing or paused
+            stopBtn.disabled = !(isConnected && (printing || paused));
+
+            // Update button labels for pause/resume
+            if (paused) {
+                pauseBtn.innerHTML = '<i class="fas fa-play"></i> Resume';
+            } else {
+                pauseBtn.innerHTML = '<i class="fas fa-pause"></i> Pause';
+            }
+
+            // Progress percent & fill
+            progressFill.style.width = progress + '%';
+            progressPercent.textContent = Math.round(progress) + '%';
+        }
+
+        // --- Simulate G-code commands for the console ---
+        function simulateGcodeLog(startFromPercent = 0) {
+            if (printJobTimer) clearInterval(printJobTimer);
+            const baseCommands = [
+                'G28 ; home all axes',
+                'M104 S215 ; set extruder temp',
+                'M140 S60 ; set bed temp',
+                'M109 S215 ; wait for extruder',
+                'M190 S60 ; wait for bed',
+                'G1 Z0.3 F600 ; move to start',
+                'G92 E0 ; reset extruder',
+                'G1 X10 Y10 F3000 ; move to corner',
+                'G1 X100 Y10 E5 ; extrude line',
+                'G1 X100 Y100 E10 ; extrude line',
+                'G1 X10 Y100 E15 ; extrude line',
+                'G1 X10 Y10 E20 ; extrude line',
+                'M106 S255 ; fan on',
+                '; infill pattern: grid',
+                'G1 X50 Y50 E25 ; infill',
+                'G1 X80 Y80 E30 ; infill',
+                '; layer 2',
+                'G1 Z0.5 F600 ; next layer',
+                'G1 X20 Y20 E35 ; perimeter',
+                '; finishing...',
+                'M104 S0 ; turn off extruder',
+                'M140 S0 ; turn off bed',
+                'M84 ; disable motors'
+            ];
+            let index = 0;
+
+            printJobTimer = setInterval(() => {
+                if (!printing || paused) return;
+                if (index < baseCommands.length) {
+                    const cmd = baseCommands[index];
+                    // Simulate printer acknowledgement
+                    const ack = (Math.random() > 0.1) ? 'ok' : 'ok (buffered)';
+                    logToConsole('> ' + cmd, 'cmd');
+                    // Don't log every ack to avoid clutter, but some info
+                    if (index % 3 === 0) {
+                        logToConsole('  < ' + ack, 'ok');
+                    }
+                    index++;
+                } else {
+                    // Loop the last few commands to simulate ongoing activity
+                    if (index >= baseCommands.length) {
+                        const extra = [
+                            '; printing...',
+                            'G1 X' + (Math.random() * 100).toFixed(0) + ' Y' + (Math.random() * 100).toFixed(0) + ' E' + (35 + Math.random() * 5).toFixed(1),
+                            'G1 Z' + (0.5 + (progress / 100) * 5).toFixed(2) + ' F600',
+                            '; layer change',
+                            'G1 X' + (Math.random() * 100).toFixed(0) + ' Y' + (Math.random() * 100).toFixed(0),
+                        ];
+                        const rnd = extra[Math.floor(Math.random() * extra.length)];
+                        logToConsole('> ' + rnd, 'cmd');
+                        if (Math.random() > 0.7) {
+                            logToConsole('  < ok', 'ok');
+                        }
+                    }
+                }
+            }, 400);
+        }
+
+        // --- Simulate print progress ---
+        function startPrintSimulation() {
+            if (progressInterval) clearInterval(progressInterval);
+            if (!printing || paused) return;
+
+            // Start the fake G-code log
+            resetConsole();
+            logToConsole('[system] starting print job...', 'highlight');
+            logToConsole('[system] printer: ' + printerModel + ' · ' + connectedSSID, 'info');
+            logToConsole('[system] file: ' + currentFileName, 'info');
+            simulateGcodeLog(progress);
+
+            progressInterval = setInterval(() => {
+                if (!printing || paused) return;
+                if (progress < 100) {
+                    let increment = 0.8 + Math.random() * 1.5;
+                    progress = Math.min(progress + increment, 100);
+                    updateUI();
+
+                    // Periodically log progress to console
+                    if (Math.random() > 0.85) {
+                        logToConsole('[progress] ' + Math.round(progress) + '% complete', 'muted');
+                    }
+
+                    if (progress >= 100) {
+                        progress = 100;
+                        printing = false;
+                        paused = false;
+                        clearInterval(progressInterval);
+                        progressInterval = null;
+                        if (printJobTimer) {
+                            clearInterval(printJobTimer);
+                            printJobTimer = null;
+                        }
+                        logToConsole('[system] print finished!', 'highlight');
+                        logToConsole('[system] job complete · ' + currentFileName, 'ok');
+                        updateUI();
+                    }
+                }
+            }, 280);
+        }
+
+        function stopPrintSimulation(resetProgress = false) {
+            if (progressInterval) {
+                clearInterval(progressInterval);
+                progressInterval = null;
+            }
+            if (printJobTimer) {
+                clearInterval(printJobTimer);
+                printJobTimer = null;
+            }
+            printing = false;
+            paused = false;
+            if (resetProgress) {
+                progress = 0;
+                resetConsole();
+                logToConsole('[system] print stopped', 'warn');
+            }
+            updateUI();
+        }
+
+        // --- Connect via modal ---
+        function showWifiModal() {
+            ssidInput.value = '';
+            passwordInput.value = '';
+            ipInput.value = '';
+            modalError.classList.remove('show');
+            wifiModal.classList.add('active');
+            setTimeout(() => ssidInput.focus(), 150);
+        }
+
+        function hideWifiModal() {
+            wifiModal.classList.remove('active');
+        }
+
+        function performConnect() {
+            const ssid = ssidInput.value.trim();
+            const password = passwordInput.value.trim();
+            const ip = ipInput.value.trim();
+
+            if (!ssid) {
+                modalError.textContent = 'Please enter a Wi-Fi network name (SSID).';
+                modalError.classList.add('show');
+                return;
+            }
+            if (!password) {
+                modalError.textContent = 'Please enter the Wi-Fi password.';
+                modalError.classList.add('show');
+                return;
+            }
+            if (ip && !/^(\d{1,3}\.){3}\d{1,3}$/.test(ip)) {
+                modalError.textContent = 'Please enter a valid IP address (e.g. 192.168.1.100).';
+                modalError.classList.add('show');
+                return;
+            }
+
+            modalError.classList.remove('show');
+            hideWifiModal();
+
+            connectBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Connecting...';
+            connectBtn.disabled = true;
+            resetConsole();
+            logToConsole('[system] attempting to connect to "' + ssid + '"...', 'info');
+
+            setTimeout(() => {
+                isConnected = true;
+                connectedSSID = ssid;
+                // Use SSID as printer name to make it feel like the actual printer
+                const models = ['Prusa MK4', 'Bambu X1C', 'Voron 2.4', 'Creality K1', 'Ender 3 S1'];
+                printerModel = models[Math.floor(Math.random() * models.length)];
+
+                connectBtn.innerHTML = '<i class="fas fa-wifi"></i> Connect to printer';
+                progress = 0;
+                printing = false;
+                paused = false;
+                logToConsole('[system] connected to ' + ssid, 'ok');
+                logToConsole('[system] printer model: ' + printerModel, 'info');
+                if (ip) logToConsole('[system] IP: ' + ip, 'muted');
+                updateUI();
+            }, 800);
+        }
+
+        // --- Disconnect ---
+        function disconnectPrinter() {
+            if (!isConnected) return;
+            isConnected = false;
+            connectedSSID = '';
+            stopPrintSimulation(true);
+            progress = 0;
+            printing = false;
+            paused = false;
+            resetConsole();
+            logToConsole('[system] disconnected', 'warn');
+            updateUI();
+        }
+
+        // --- Load a file ---
+        function handleFile(file) {
+            if (!file) return;
+            const name = file.name;
+            const ext = name.split('.').pop().toLowerCase();
+            if (ext !== 'gcode' && ext !== 'gco' && ext !== 'g') {
+                alert('Please upload a G-code file (.gcode, .gco, .g)');
+                return;
+            }
+
+            currentFileName = name;
+            fileLoaded = true;
+
+            if (printing || paused) {
+                stopPrintSimulation(true);
+                progress = 0;
+                printing = false;
+                paused = false;
+            } else {
+                progress = 0;
+            }
+
+            logToConsole('[system] file loaded: ' + name, 'info');
+            updateUI();
+        }
+
+        // --- File drop / selection handlers ---
+        fileDropArea.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFile(e.target.files[0]);
+            }
+            fileInput.value = '';
+        });
+
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            fileDropArea.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+            });
+        });
+
+        fileDropArea.addEventListener('dragenter', () => {
+            fileDropArea.classList.add('drag-over');
+        });
+        fileDropArea.addEventListener('dragover', () => {
+            fileDropArea.classList.add('drag-over');
+        });
+        fileDropArea.addEventListener('dragleave', () => {
+            fileDropArea.classList.remove('drag-over');
+        });
+        fileDropArea.addEventListener('drop', (e) => {
+            fileDropArea.classList.remove('drag-over');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+
+        window.addEventListener('dragover', (e) => e.preventDefault());
+        window.addEventListener('drop', (e) => e.preventDefault());
+
+        // --- Button actions ---
+        connectBtn.addEventListener('click', showWifiModal);
+        disconnectBtn.addEventListener('click', disconnectPrinter);
+
+        startPrintBtn.addEventListener('click', () => {
+            if (!isConnected || !fileLoaded || printing || paused) return;
+            if (progress >= 100) progress = 0;
+            printing = true;
+            paused = false;
+            updateUI();
+            startPrintSimulation();
+        });
+
+        pauseBtn.addEventListener('click', () => {
+            if (!isConnected || !fileLoaded) return;
+
+            if (printing) {
+                printing = false;
+                paused = true;
+                if (progressInterval) {
+                    clearInterval(progressInterval);
+                    progressInterval = null;
+                }
+                if (printJobTimer) {
+                    clearInterval(printJobTimer);
+                    printJobTimer = null;
+                }
+                logToConsole('[system] print paused', 'warn');
+            } else if (paused) {
+                paused = false;
+                printing = true;
+                logToConsole('[system] print resumed', 'highlight');
+                simulateGcodeLog(progress);
+                if (progressInterval) clearInterval(progressInterval);
+                startPrintSimulation();
+            }
+            updateUI();
+        });
+
+        stopBtn.addEventListener('click', () => {
+            if (!isConnected) return;
+            stopPrintSimulation(true);
+            progress = 0;
+            printing = false;
+            paused = false;
+            updateUI();
+        });
+
+        // --- Modal event listeners ---
+        modalCancelBtn.addEventListener('click', hideWifiModal);
+        modalConnectBtn.addEventListener('click', performConnect);
+
+        wifiModal.addEventListener('click', (e) => {
+            if (e.target === wifiModal) {
+                hideWifiModal();
+            }
+        });
+
+        [ssidInput, passwordInput, ipInput].forEach(input => {
+            input.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    performConnect();
+                }
+            });
+        });
+
+        // Clear file on double-click name
+        fileNameDisplay.addEventListener('dblclick', () => {
+            if (fileLoaded) {
+                fileLoaded
